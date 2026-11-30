@@ -1,0 +1,189 @@
+
+@page "/products/new"
+@page "/products/edit/{Id}"
+
+@rendermode InteractiveServer
+
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Components.Forms
+@using Web.Contracts
+@using Web.Services
+
+@inject ProductsApiClient Api
+@inject NavigationManager Navigation
+
+<PageTitle>@(IsEditMode ? "Редагування товару" : "Новий товар")</PageTitle>
+
+<h1>@(IsEditMode ? "Редагування товару" : "Додавання товару")</h1>
+
+@if (isLoading)
+{
+    <p>Завантаження даних...</p>
+}
+else if (notFound)
+{
+    <div class="alert alert-warning">
+        Товар не знайдено.
+    </div>
+    <button class="btn btn-secondary" @onclick="BackToList">До списку</button>
+}
+else
+{
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger" role="alert">
+            @errorMessage
+        </div>
+    }
+
+    <EditForm EditContext="editContext" OnValidSubmit="SaveAsync">
+        <DataAnnotationsValidator />
+
+        <div class="mb-3">
+            <label class="form-label" for="sku">Артикул (SKU)</label>
+            <InputText id="sku" class="form-control" @bind-Value="model.Sku" />
+            <ValidationMessage For="() => model.Sku" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="name">Назва товару</label>
+            <InputText id="name" class="form-control" @bind-Value="model.Name" />
+            <ValidationMessage For="() => model.Name" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="unit">Одиниця вимірювання</label>
+            <InputText id="unit" class="form-control" @bind-Value="model.Unit" />
+            <ValidationMessage For="() => model.Unit" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="quantity">Кількість</label>
+            <InputNumber id="quantity" class="form-control" @bind-Value="model.Quantity" />
+            <ValidationMessage For="() => model.Quantity" />
+        </div>
+
+        <button type="submit" class="btn btn-primary" disabled="@isSaving">
+            @(isSaving ? "Збереження..." : "Зберегти")
+        </button>
+
+        <button type="button" class="btn btn-secondary ms-2"
+                @onclick="BackToList" disabled="@isSaving">
+            Скасувати
+        </button>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    public string? Id { get; set; }
+
+    private ProductModel model = new();
+    private EditContext editContext = default!;
+    private ValidationMessageStore messageStore = default!;
+
+    private bool isLoading = true;
+    private bool isSaving;
+    private bool notFound;
+    private string? errorMessage;
+
+    private bool IsEditMode => !string.IsNullOrWhiteSpace(Id);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        isLoading = true;
+        notFound = false;
+        errorMessage = null;
+
+        model = new ProductModel();
+
+        if (IsEditMode)
+        {
+            try
+            {
+                var product = await Api.FindAsync(Id!);
+
+                if (product is null)
+                {
+                    notFound = true;
+                }
+                else
+                {
+                    model = product;
+                }
+            }
+            catch (HttpRequestException)
+            {
+                errorMessage = "Не вдалося підключитися до API. Перевірте, чи запущено сервер.";
+            }
+            catch (Exception)
+            {
+                errorMessage = "Не вдалося завантажити дані товару.";
+            }
+        }
+
+        editContext = new EditContext(model);
+        messageStore = new ValidationMessageStore(editContext);
+
+        isLoading = false;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (isSaving)
+            return;
+
+        isSaving = true;
+        errorMessage = null;
+        messageStore.Clear();
+        editContext.NotifyValidationStateChanged();
+
+        try
+        {
+            ApiResult result;
+
+            if (IsEditMode)
+                result = await Api.UpdateAsync(model);
+            else
+                result = await Api.CreateAsync(model);
+
+            if (result.Ok)
+            {
+                Navigation.NavigateTo("/products");
+                return;
+            }
+
+            if (result.Errors is not null)
+            {
+                foreach (var error in result.Errors)
+                {
+                    var field = editContext.Field(error.Key);
+
+                    foreach (var message in error.Value)
+                        messageStore.Add(field, message);
+                }
+
+                editContext.NotifyValidationStateChanged();
+            }
+
+            errorMessage = result.Message;
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Не вдалося підключитися до API. Перевірте, чи запущено сервер.";
+        }
+        catch (Exception)
+        {
+            errorMessage = "Під час збереження товару виникла помилка.";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private void BackToList()
+    {
+        Navigation.NavigateTo("/products");
+    }
+}

@@ -1,16 +1,30 @@
 using Api.Exceptions;
-using Api.Contracts;
 using Api.Validation;
 using Core.Abstractions;
 using Core.Domain;
-using Core.Dto;
+using Contracts;
 using Core.Services;
 using Core.Storage;
 using FluentValidation;
 using Scalar.AspNetCore;
 using Infrastructure;
+using System;
 var builder = WebApplication.CreateBuilder(args);
+// Налаштування CORS для Blazor Web та інших браузерних клієнтів.
+var webOrigin = builder.Configuration["Cors:WebOrigin"]
+    ?? throw new InvalidOperationException(
+        "Не задано налаштування Cors:WebOrigin.");
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("WebClient", policy =>
+    {
+        policy
+            .WithOrigins(webOrigin)
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 // ProblemDetails для стандартизованих повідомлень про помилки.
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
@@ -33,6 +47,9 @@ var app = builder.Build();
 // Обробка непередбачених помилок.
 app.UseExceptionHandler();
 
+// Застосування політики CORS.
+app.UseCors("WebClient");
+
 // OpenAPI та Scalar доступні в Development.
 if (app.Environment.IsDevelopment())
 {
@@ -47,11 +64,13 @@ app.MapGet("/", () => Results.Ok(new
     Status = "Running"
 }));
 
-// GET /api/products — отримати товари з пагінацією та пошуком.
+// GET /api/products — отримати товари з пошуком, сортуванням і пагінацією.
 app.MapGet("/api/products", (
     int page,
     int pageSize,
     string? search,
+    string? sortBy,
+    string? sortOrder,
     CatalogService service) =>
 {
     if (page < 1)
@@ -68,6 +87,7 @@ app.MapGet("/api/products", (
 
     IEnumerable<Product> products = service.All();
 
+    // Пошук за назвою або SKU.
     if (!string.IsNullOrWhiteSpace(search))
     {
         products = products.Where(product =>
@@ -79,10 +99,42 @@ app.MapGet("/api/products", (
                 StringComparison.OrdinalIgnoreCase));
     }
 
+    // Сортування на боці API.
+    sortBy = (sortBy ?? "name").ToLowerInvariant();
+    sortOrder = (sortOrder ?? "asc").ToLowerInvariant();
+
+    if (sortOrder != "asc" && sortOrder != "desc")
+        return Results.BadRequest(new
+        {
+            Error = "Напрямок сортування має бути asc або desc."
+        });
+
+    products = sortBy switch
+    {
+        "name" => sortOrder == "asc"
+            ? products.OrderBy(p => p.Name)
+            : products.OrderByDescending(p => p.Name),
+
+        "sku" => sortOrder == "asc"
+            ? products.OrderBy(p => p.Sku)
+            : products.OrderByDescending(p => p.Sku),
+
+        "quantity" => sortOrder == "asc"
+            ? products.OrderBy(p => p.Quantity)
+            : products.OrderByDescending(p => p.Quantity),
+
+        _ => null!
+    };
+
+    if (products is null)
+        return Results.BadRequest(new
+        {
+            Error = "Дозволені поля сортування: name, sku, quantity."
+        });
+
     int total = products.Count();
 
     var items = products
-        .OrderBy(product => product.Id)
         .Skip((page - 1) * pageSize)
         .Take(pageSize)
         .Select(product => product.ToDto())
@@ -97,7 +149,7 @@ app.MapGet("/api/products", (
     });
 })
 .WithName("GetProducts")
-.WithSummary("Отримати сторінку товарів із пошуком");
+.WithSummary("Отримати сторінку товарів із пошуком і сортуванням");
 
 // GET /api/products/{id} — отримати товар за ID.
 app.MapGet("/api/products/{id}", (

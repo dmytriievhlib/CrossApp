@@ -1,4 +1,4 @@
-using Core.Dto;
+using Contracts;
 using System;
 
 namespace Core.Domain;

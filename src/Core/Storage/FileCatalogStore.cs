@@ -7,7 +7,7 @@ using System.Text.Json;
 using Core.Abstractions;
 using Core.Domain;
 using Core.Dto;
-
+using Contracts;
 namespace Core.Storage;
 
 public sealed class FileCatalogStore : ICatalogStore

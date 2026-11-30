@@ -8,7 +8,7 @@ using System.Threading;
 using Core.Abstractions;
 using Core.Domain;
 using Core.Dto;
-
+using Contracts;
 namespace Core.Storage;
 
 public sealed class JsonCatalogImporter : ICatalogImporter

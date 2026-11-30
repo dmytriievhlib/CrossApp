@@ -1,4 +1,5 @@
 using Core.Domain;
+using Contracts;
 using Core.Dto;
 
 namespace Core.Import;

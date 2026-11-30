@@ -1,3 +1,4 @@
+using Contracts;
 using Core.Dto;
 using System.Collections.Generic;
 using System;

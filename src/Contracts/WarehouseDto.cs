@@ -1,4 +1,4 @@
-namespace Core.Dto;
+namespace Contracts;
 
 public record WarehouseDto(
     string Id,

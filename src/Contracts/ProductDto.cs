@@ -1,4 +1,4 @@
-namespace Core.Dto;
+namespace Contracts;
 
 public record ProductDto(
     string Id,

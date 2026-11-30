@@ -1,7 +1,7 @@
-
 using System.Collections.Generic;
 using System;
 using System.Text;
+using Contracts;
 using Core.Dto;
 
 namespace Core.Import;
