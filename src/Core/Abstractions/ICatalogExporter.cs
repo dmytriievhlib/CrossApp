@@ -6,5 +6,5 @@ namespace Core.Abstractions;
 
 public interface ICatalogExporter
 {
-    void Export(IEnumerable<Product> products, string path);
+    public void Export(IEnumerable<Product> products, string path);
 }

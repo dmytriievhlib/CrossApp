@@ -1,4 +1,5 @@
 using Contracts;
+
 using Core.Domain;
 
 public static class ProductApiMapper

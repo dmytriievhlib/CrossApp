@@ -55,37 +55,37 @@ public static class MixedCatalogImporter
 
         return parts switch
         {
-        ["P", var id, var sku, var name, var unit, var qty]
-            when int.TryParse(qty, out int quantity)
-                 && quantity >= 0
-                 && !string.IsNullOrWhiteSpace(id)
-                 && !string.IsNullOrWhiteSpace(sku)
-                 && !string.IsNullOrWhiteSpace(name)
-                 && !string.IsNullOrWhiteSpace(unit)
-            => new CatalogProductData(id, sku, name, unit, quantity),
+            ["P", var id, var sku, var name, var unit, var qty]
+                when int.TryParse(qty, out int quantity)
+                     && quantity >= 0
+                     && !string.IsNullOrWhiteSpace(id)
+                     && !string.IsNullOrWhiteSpace(sku)
+                     && !string.IsNullOrWhiteSpace(name)
+                     && !string.IsNullOrWhiteSpace(unit)
+                => new CatalogProductData(id, sku, name, unit, quantity),
 
             ["P", _, _, _, _, var invalidQty]
                     => $"Товар: кількість '{invalidQty}' не є невід'ємним числом",
 
-                    ["P", ..]
-                    => "Товар: очікується 6 колонок у форматі P;id;sku;name;unit;quantity",
+            ["P", ..]
+            => "Товар: очікується 6 колонок у форматі P;id;sku;name;unit;quantity",
 
-                    ["W", var id, var name, var address, var capacity]
-                    when int.TryParse(capacity, out int warehouseCapacity)
-                         && warehouseCapacity >= 0
-                         && !string.IsNullOrWhiteSpace(id)
-                         && !string.IsNullOrWhiteSpace(name)
-                         && !string.IsNullOrWhiteSpace(address)
-                    => new CatalogWarehouseData(id, name, address, warehouseCapacity),
+            ["W", var id, var name, var address, var capacity]
+            when int.TryParse(capacity, out int warehouseCapacity)
+                 && warehouseCapacity >= 0
+                 && !string.IsNullOrWhiteSpace(id)
+                 && !string.IsNullOrWhiteSpace(name)
+                 && !string.IsNullOrWhiteSpace(address)
+            => new CatalogWarehouseData(id, name, address, warehouseCapacity),
 
-                    ["W", _, _, _, var invalidCapacity]
-                    => $"Склад: місткість '{invalidCapacity}' не є невід'ємним числом",
+            ["W", _, _, _, var invalidCapacity]
+            => $"Склад: місткість '{invalidCapacity}' не є невід'ємним числом",
 
-                    ["W", ..]
-                    => "Склад: очікується 5 колонок у форматі W;id;name;address;capacity",
+            ["W", ..]
+            => "Склад: очікується 5 колонок у форматі W;id;name;address;capacity",
 
-                    [var type, ..]
-                    => $"Невідомий тип запису '{type}'",
+            [var type, ..]
+            => $"Невідомий тип запису '{type}'",
 
             _
                 => "Порожній або некоректний запис"

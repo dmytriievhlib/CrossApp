@@ -4,10 +4,12 @@ using System.IO;
 using System.Linq;
 using System.Text.Encodings.Web;
 using System.Text.Json;
-using Core.Mapping;
+
 using Core.Abstractions;
 using Core.Domain;
 using Core.Dto;
+using Core.Mapping;
+
 namespace Core.Storage;
 
 public sealed class FileCatalogStore : ICatalogStore
@@ -52,7 +54,7 @@ public sealed class FileCatalogStore : ICatalogStore
 
             foreach (CatalogProductData item in items)
             {
-                Product product = ProductMapper.ToProduct(item);
+                var product = ProductMapper.ToProduct(item);
                 _cache[product.Id] = product;
             }
         }

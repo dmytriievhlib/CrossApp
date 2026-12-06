@@ -21,7 +21,7 @@ public static class ProductEntityImporter
 
             try
             {
-                Product product = ProductMapper.ToProduct(data);
+                var product = ProductMapper.ToProduct(data);
                 products.Add(product);
             }
             catch (ArgumentOutOfRangeException ex)

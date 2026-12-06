@@ -68,22 +68,22 @@ public static class ProductCsvImporter
                 new ParseFailed(
                     $"Очікується 5 колонок, отримано {parts.Length}"),
 
-                    [_, "", _, _, _] or [_, _, "", _, _] =>
-                        new ParseFailed("SKU або назва порожні"),
+            [_, "", _, _, _] or [_, _, "", _, _] =>
+                new ParseFailed("SKU або назва порожні"),
 
-                        [_, _, _, _, var qty]
-                    when !int.TryParse(qty, out int q) || q < 0 =>
-                    new ParseFailed(
-                        $"Кількість '{qty}' не є невід'ємним числом"),
+            [_, _, _, _, var qty]
+        when !int.TryParse(qty, out int q) || q < 0 =>
+        new ParseFailed(
+            $"Кількість '{qty}' не є невід'ємним числом"),
 
-                        [var id, var sku, var name, var unit, var qty] =>
-                        new ParseOk(
-                            new CatalogProductData(
-                                id,
-                                sku,
-                                name,
-                                unit,
-                                int.Parse(qty))),
+            [var id, var sku, var name, var unit, var qty] =>
+            new ParseOk(
+                new CatalogProductData(
+                    id,
+                    sku,
+                    name,
+                    unit,
+                    int.Parse(qty))),
 
             _ =>
                 new ParseFailed(

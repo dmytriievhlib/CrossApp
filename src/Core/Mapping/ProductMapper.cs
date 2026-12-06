@@ -1,7 +1,7 @@
+using System;
 
 using Core.Domain;
 using Core.Dto;
-using System;
 
 namespace Core.Mapping;
 
