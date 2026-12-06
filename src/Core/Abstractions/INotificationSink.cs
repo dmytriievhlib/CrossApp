@@ -2,5 +2,5 @@ namespace Core.Abstractions;
 
 public interface INotificationSink
 {
-    void Notify(string message);
+    public void Notify(string message);
 }

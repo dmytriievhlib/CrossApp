@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 
 namespace Core.Domain;
 
@@ -22,12 +22,12 @@ public sealed class BookCopy
     {
         if (string.IsNullOrWhiteSpace(id))
             throw new ArgumentException(
-                "������������� ��������� ����'�������",
+                "Р†РґРµРЅС‚РёС„С–РєР°С‚РѕСЂ РїСЂРёРјС–СЂРЅРёРєР° РѕР±РѕРІ'СЏР·РєРѕРІРёР№",
                 nameof(id));
 
         if (string.IsNullOrWhiteSpace(title))
             throw new ArgumentException(
-                "����� ����� �� ���� ���� ���������",
+                "РќР°Р·РІР° РєРЅРёРіРё РЅРµ РјРѕР¶Рµ Р±СѓС‚Рё РїРѕСЂРѕР¶РЅСЊРѕСЋ",
                 nameof(title));
 
         return new BookCopy(
@@ -39,7 +39,7 @@ public sealed class BookCopy
     {
         if (IsIssued)
             throw new InvalidOperationException(
-                "�������� ��� �������");
+                "РџСЂРёРјС–СЂРЅРёРє СѓР¶Рµ РІРёРґР°РЅРёР№");
 
         IsIssued = true;
     }
@@ -48,11 +48,14 @@ public sealed class BookCopy
     {
         if (!IsIssued)
             throw new InvalidOperationException(
-                "�������� �� ��� �������");
+                "РџСЂРёРјС–СЂРЅРёРє РЅРµ Р±СѓРІ РІРёРґР°РЅРёР№");
 
         IsIssued = false;
     }
 
-    public override string ToString() =>
-        $"{Id}: {Title}, �������: {IsIssued}";
+
+    public override string ToString()
+    {
+        return $"{Id}: {Title}, РІРёРґР°РЅРёР№: {IsIssued}";
+    }
 }

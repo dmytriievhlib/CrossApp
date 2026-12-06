@@ -16,10 +16,10 @@ public sealed class LibraryService
         if (reader.OpenLoans >= MaxOpenLoans)
         {
             throw new InvalidOperationException(
-                $"Не можна видати книгу: " +
-                $"читач {reader.Name} вже має " +
-                $"{reader.OpenLoans} відкритих видач. " +
-                $"Максимум — {MaxOpenLoans}.");
+                $"РќРµ РјРѕР¶РЅР° РІРёРґР°С‚Рё РєРЅРёРіСѓ: " +
+                $"С‡РёС‚Р°С‡ {reader.Name} РІР¶Рµ РјР°С” " +
+                $"{reader.OpenLoans} РІС–РґРєСЂРёС‚РёС… РІРёРґР°С‡. " +
+                $"РњР°РєСЃРёРјСѓРј вЂ” {MaxOpenLoans}.");
         }
 
         book.Issue();

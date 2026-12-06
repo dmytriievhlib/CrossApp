@@ -14,12 +14,14 @@ public sealed record EnvironmentReport(
 public static class EnvironmentInfo
 {
 #if NET10_0_OR_GREATER
-    private const string BuildNote = "çá³ðêà ï³ä net10.0";
+    private const string BuildNote = "Ð·Ð±Ñ–Ñ€ÐºÐ° Ð¿Ñ–Ð´ net10.0";
 #else
-    private const string BuildNote = "çá³ðêà ï³ä net8.0";
+    private const string BuildNote = "Ð·Ð±Ñ–Ñ€ÐºÐ° Ð¿Ñ–Ð´ net8.0";
 #endif
 
-    public static EnvironmentReport Collect() => new(
+    public static EnvironmentReport Collect()
+    {
+        return new(
         RuntimeInformation.OSDescription,
         RuntimeInformation.FrameworkDescription,
         RuntimeInformation.ProcessArchitecture.ToString(),
@@ -27,6 +29,7 @@ public static class EnvironmentInfo
         RuntimeInformation.RuntimeIdentifier,
         AppContext.BaseDirectory,
         BuildNote);
+    }
 
     private static string DetectRid()
     {

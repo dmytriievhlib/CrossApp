@@ -1,4 +1,5 @@
 using Contracts;
+
 using FluentValidation;
 
 namespace Api.Validation;
@@ -10,24 +11,24 @@ public sealed class SaveProductRequestValidator
     {
         RuleFor(x => x.Sku)
             .NotEmpty()
-            .WithMessage("SKU є обов'язковим.")
+            .WithMessage("SKU С” РѕР±РѕРІ'СЏР·РєРѕРІРёРј.")
             .MaximumLength(50)
-            .WithMessage("SKU не може перевищувати 50 символів.");
+            .WithMessage("SKU РЅРµ РјРѕР¶Рµ РїРµСЂРµРІРёС‰СѓРІР°С‚Рё 50 СЃРёРјРІРѕР»С–РІ.");
 
         RuleFor(x => x.Name)
             .NotEmpty()
-            .WithMessage("Назва товару є обов'язковою.")
+            .WithMessage("РќР°Р·РІР° С‚РѕРІР°СЂСѓ С” РѕР±РѕРІ'СЏР·РєРѕРІРѕСЋ.")
             .MaximumLength(150)
-            .WithMessage("Назва не може перевищувати 150 символів.");
+            .WithMessage("РќР°Р·РІР° РЅРµ РјРѕР¶Рµ РїРµСЂРµРІРёС‰СѓРІР°С‚Рё 150 СЃРёРјРІРѕР»С–РІ.");
 
         RuleFor(x => x.Unit)
             .NotEmpty()
-            .WithMessage("Одиниця вимірювання є обов'язковою.")
+            .WithMessage("РћРґРёРЅРёС†СЏ РІРёРјС–СЂСЋРІР°РЅРЅСЏ С” РѕР±РѕРІ'СЏР·РєРѕРІРѕСЋ.")
             .MaximumLength(20)
-            .WithMessage("Одиниця вимірювання не може перевищувати 20 символів.");
+            .WithMessage("РћРґРёРЅРёС†СЏ РІРёРјС–СЂСЋРІР°РЅРЅСЏ РЅРµ РјРѕР¶Рµ РїРµСЂРµРІРёС‰СѓРІР°С‚Рё 20 СЃРёРјРІРѕР»С–РІ.");
 
         RuleFor(x => x.Quantity)
             .GreaterThanOrEqualTo(0)
-            .WithMessage("Кількість не може бути від'ємною.");
+            .WithMessage("РљС–Р»СЊРєС–СЃС‚СЊ РЅРµ РјРѕР¶Рµ Р±СѓС‚Рё РІС–Рґ'С”РјРЅРѕСЋ.");
     }
 }

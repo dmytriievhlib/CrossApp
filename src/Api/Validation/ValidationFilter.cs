@@ -1,4 +1,6 @@
 using FluentValidation;
+using FluentValidation.Results;
+
 using Microsoft.AspNetCore.Http;
 
 namespace Api.Validation;
@@ -17,10 +19,10 @@ public sealed class ValidationFilter<T> : IEndpointFilter
         if (request is null)
             return await next(context);
 
-        var validator = context.HttpContext.RequestServices
+        IValidator<T> validator = context.HttpContext.RequestServices
             .GetRequiredService<IValidator<T>>();
 
-        var result = await validator.ValidateAsync(
+        ValidationResult result = await validator.ValidateAsync(
             request,
             context.HttpContext.RequestAborted);
 

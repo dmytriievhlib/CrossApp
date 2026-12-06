@@ -1,15 +1,16 @@
 
-using Core.Abstractions;
-using Core.Configuration;
 using System;
 using System.IO;
 using System.Linq;
+
+using Core.Abstractions;
+using Core.Configuration;
 
 namespace Core.Storage;
 
 public static class StoreFactory
 {
-    // Старий варіант для сумісності.
+    // РЎС‚Р°СЂРёР№ РІР°СЂС–Р°РЅС‚ РґР»СЏ СЃСѓРјС–СЃРЅРѕСЃС‚С–.
     public static ICatalogStore Create(string[] args)
     {
         var options = new AppOptions();
@@ -20,7 +21,7 @@ public static class StoreFactory
             Directory.GetCurrentDirectory());
     }
 
-    // Новий варіант із використанням конфігурації.
+    // РќРѕРІРёР№ РІР°СЂС–Р°РЅС‚ С–Р· РІРёРєРѕСЂРёСЃС‚Р°РЅРЅСЏРј РєРѕРЅС„С–РіСѓСЂР°С†С–С—.
     public static ICatalogStore Create(
         string[] args,
         AppOptions options,

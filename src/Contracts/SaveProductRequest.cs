@@ -4,18 +4,18 @@ namespace Contracts;
 
 public sealed class SaveProductRequest
 {
-    [Required(ErrorMessage = "SKU є обов'язковим.")]
-    [StringLength(50, ErrorMessage = "SKU не може перевищувати 50 символів.")]
+    [Required(ErrorMessage = "SKU С” РѕР±РѕРІ'СЏР·РєРѕРІРёРј.")]
+    [StringLength(50, ErrorMessage = "SKU РЅРµ РјРѕР¶Рµ РїРµСЂРµРІРёС‰СѓРІР°С‚Рё 50 СЃРёРјРІРѕР»С–РІ.")]
     public string Sku { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Назва товару є обов'язковою.")]
-    [StringLength(150, ErrorMessage = "Назва не може перевищувати 150 символів.")]
+    [Required(ErrorMessage = "РќР°Р·РІР° С‚РѕРІР°СЂСѓ С” РѕР±РѕРІ'СЏР·РєРѕРІРѕСЋ.")]
+    [StringLength(150, ErrorMessage = "РќР°Р·РІР° РЅРµ РјРѕР¶Рµ РїРµСЂРµРІРёС‰СѓРІР°С‚Рё 150 СЃРёРјРІРѕР»С–РІ.")]
     public string Name { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Одиниця вимірювання є обов'язковою.")]
-    [StringLength(20, ErrorMessage = "Одиниця вимірювання не може перевищувати 20 символів.")]
+    [Required(ErrorMessage = "РћРґРёРЅРёС†СЏ РІРёРјС–СЂСЋРІР°РЅРЅСЏ С” РѕР±РѕРІ'СЏР·РєРѕРІРѕСЋ.")]
+    [StringLength(20, ErrorMessage = "РћРґРёРЅРёС†СЏ РІРёРјС–СЂСЋРІР°РЅРЅСЏ РЅРµ РјРѕР¶Рµ РїРµСЂРµРІРёС‰СѓРІР°С‚Рё 20 СЃРёРјРІРѕР»С–РІ.")]
     public string Unit { get; set; } = string.Empty;
 
-    [Range(0, int.MaxValue, ErrorMessage = "Кількість не може бути від'ємною.")]
+    [Range(0, int.MaxValue, ErrorMessage = "РљС–Р»СЊРєС–СЃС‚СЊ РЅРµ РјРѕР¶Рµ Р±СѓС‚Рё РІС–Рґ'С”РјРЅРѕСЋ.")]
     public int Quantity { get; set; }
 }

@@ -1,12 +1,13 @@
-﻿
-using Core.Abstractions;
-using Core.Domain;
-using Core.Events;
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+
+using Core.Abstractions;
+using Core.Domain;
+using Core.Events;
 
 namespace Core.Services;
 
@@ -47,7 +48,7 @@ public sealed class CatalogService
 
     public Product Add(string sku, string name, string unit, int quantity)
     {
-        Product product = Product.Create(
+        var product = Product.Create(
             Guid.NewGuid().ToString("N")[..8],
             sku, name, unit, quantity);
 
@@ -81,9 +82,15 @@ public sealed class CatalogService
         OnChanged(product, CatalogChangeKind.Issued, -quantity);
     }
 
-    public IReadOnlyList<Product> All() => _store.List();
+    public IReadOnlyList<Product> All()
+    {
+        return _store.List();
+    }
 
-    public Product? Find(string id) => _store.GetById(id);
+    public Product? Find(string id)
+    {
+        return _store.GetById(id);
+    }
 
     public bool Remove(string id)
     {
@@ -104,8 +111,10 @@ public sealed class CatalogService
         return _store.List().Where(predicate).ToList();
     }
 
-    public IReadOnlyList<Product> Search(Func<Product, bool> predicate) =>
-        FindAll(predicate);
+    public IReadOnlyList<Product> Search(Func<Product, bool> predicate)
+    {
+        return FindAll(predicate);
+    }
 
     public async Task<int> ImportAsync(
 ICatalogImporter importer,
@@ -117,11 +126,11 @@ TimeSpan? timeout = null)
         ArgumentNullException.ThrowIfNull(importer);
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
 
-        using var timeoutCts = timeout.HasValue
+        using CancellationTokenSource? timeoutCts = timeout.HasValue
             ? new CancellationTokenSource(timeout.Value)
             : null;
 
-        using var linkedCts = timeoutCts is null
+        using CancellationTokenSource linkedCts = timeoutCts is null
             ? CancellationTokenSource.CreateLinkedTokenSource(ct)
             : CancellationTokenSource.CreateLinkedTokenSource(
                 ct,

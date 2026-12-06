@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 
 namespace Core.Domain;
 
@@ -24,12 +24,12 @@ public sealed class Reader
     {
         if (string.IsNullOrWhiteSpace(id))
             throw new ArgumentException(
-                "������������� ������ ����'�������",
+                "Р†РґРµРЅС‚РёС„С–РєР°С‚РѕСЂ С‡РёС‚Р°С‡Р° РѕР±РѕРІ'СЏР·РєРѕРІРёР№",
                 nameof(id));
 
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentException(
-                "��'� ������ �� ���� ���� ��������",
+                "Р†Рј'СЏ С‡РёС‚Р°С‡Р° РЅРµ РјРѕР¶Рµ Р±СѓС‚Рё РїРѕСЂРѕР¶РЅС–Рј",
                 nameof(name));
 
         return new Reader(
@@ -46,11 +46,14 @@ public sealed class Reader
     {
         if (_openLoans <= 0)
             throw new InvalidOperationException(
-                "� ������ ���� �������� �����");
+                "РЈ С‡РёС‚Р°С‡Р° РЅРµРјР°С” РІС–РґРєСЂРёС‚РёС… РІРёРґР°С‡");
 
         _openLoans--;
     }
 
-    public override string ToString() =>
-        $"{Id}: {Name}, �������� �����: {OpenLoans}";
+
+    public override string ToString()
+    {
+        return $"{Id}: {Name}, РІС–РґРєСЂРёС‚РёС… РІРёРґР°С‡: {OpenLoans}";
+    }
 }

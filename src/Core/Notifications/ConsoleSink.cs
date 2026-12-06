@@ -1,6 +1,7 @@
 
-using Core.Abstractions;
 using System;
+
+using Core.Abstractions;
 
 namespace Core.Notifications;
 

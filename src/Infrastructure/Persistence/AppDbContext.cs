@@ -1,4 +1,5 @@
 using Infrastructure.Persistence.Models;
+
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Persistence;

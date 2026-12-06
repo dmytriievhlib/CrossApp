@@ -1,7 +1,8 @@
+﻿using System;
+using System.Collections.Generic;
+
 using Core.Abstractions;
 using Core.Domain;
-using System.Collections.Generic;
-using System;
 
 namespace Core.Storage;
 
@@ -21,11 +22,15 @@ public sealed class InMemoryCatalogStore : ICatalogStore
         }
     }
 
-    public IReadOnlyList<Product> List() =>
-        _items.Values.ToList();
+    public IReadOnlyList<Product> List()
+    {
+        return _items.Values.ToList();
+    }
 
-    public Product? GetById(string id) =>
-        _items.GetValueOrDefault(id);
+    public Product? GetById(string id)
+    {
+        return _items.GetValueOrDefault(id);
+    }
 
     public void Add(Product item)
     {
@@ -34,7 +39,7 @@ public sealed class InMemoryCatalogStore : ICatalogStore
         if (_items.ContainsKey(item.Id))
         {
             throw new InvalidOperationException(
-                $"����� � id={item.Id} ��� ����.");
+                $"Р—Р°РїРёСЃ Р· id={item.Id} СѓР¶Рµ С–СЃРЅСѓС”.");
         }
 
         _items.Add(item.Id, item);
@@ -47,6 +52,9 @@ public sealed class InMemoryCatalogStore : ICatalogStore
         _items[item.Id] = item;
     }
 
-    public bool Remove(string id) =>
-        _items.Remove(id);
+
+    public bool Remove(string id)
+    {
+        return _items.Remove(id);
+    }
 }

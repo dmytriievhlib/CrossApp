@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+
 using Core.Domain;
 
 namespace Core.Reports;
@@ -28,8 +29,8 @@ public static class ReportBenchmark
             .Select(i => Product.Create(
                 $"BENCH-{i:D6}",
                 $"B{i:D6}",
-                "Тестовий товар",
-                "шт",
+                "РўРµСЃС‚РѕРІРёР№ С‚РѕРІР°СЂ",
+                "С€С‚",
                 i % 1000))
             .ToList();
 
@@ -46,20 +47,20 @@ public static class ReportBenchmark
                 .Select(p => (long)p.Quantity)
                 .Sum();
 
-        // Прогрів перед вимірюваннями.
+        // РџСЂРѕРіСЂС–РІ РїРµСЂРµРґ РІРёРјС–СЂСЋРІР°РЅРЅСЏРјРё.
         _ = WithoutIntermediateList();
         _ = WithIntermediateList();
 
         var results = new List<BenchmarkResult>();
 
         Measure(
-            "Без проміжного ToList",
+            "Р‘РµР· РїСЂРѕРјС–Р¶РЅРѕРіРѕ ToList",
             WithoutIntermediateList,
             iterations,
             results);
 
         Measure(
-            "З проміжним ToList",
+            "Р— РїСЂРѕРјС–Р¶РЅРёРј ToList",
             WithIntermediateList,
             iterations,
             results);

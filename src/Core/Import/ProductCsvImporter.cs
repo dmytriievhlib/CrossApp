@@ -1,7 +1,9 @@
-using System.Collections.Generic;
+
 using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Text;
-using Contracts;
+
 using Core.Dto;
 
 namespace Core.Import;
@@ -10,11 +12,11 @@ public static class ProductCsvImporter
 {
     private const char Separator = ';';
 
-    public static ImportResult<ProductDto> Load(
+    public static ImportResult<CatalogProductData> Load(
         string path,
         Action<string>? reportSkippedRow = null)
     {
-        var items = new List<ProductDto>();
+        var items = new List<CatalogProductData>();
         var errors = new List<string>();
 
         string[] lines = File.ReadAllLines(path, Encoding.UTF8);
@@ -31,9 +33,7 @@ public static class ProductCsvImporter
             }
 
             if (number == 1 &&
-                line.StartsWith(
-                    "id",
-                    StringComparison.OrdinalIgnoreCase))
+                line.StartsWith("Id", StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }
@@ -45,8 +45,7 @@ public static class ProductCsvImporter
                     break;
 
                 case ParseFailed failed:
-                    string message =
-                        $"рядок {number}: {failed.Reason}";
+                    string message = $"Р СЏРґРѕРє {number}: {failed.Reason}";
 
                     errors.Add(message);
                     reportSkippedRow?.Invoke(message);
@@ -54,7 +53,7 @@ public static class ProductCsvImporter
             }
         }
 
-        return new ImportResult<ProductDto>(items, errors);
+        return new ImportResult<CatalogProductData>(items, errors);
     }
 
     private static ParseOutcome ParseLine(string line)
@@ -67,20 +66,19 @@ public static class ProductCsvImporter
         {
             { Length: < 5 } =>
                 new ParseFailed(
-                    $"очікую 5 колонок, отримав {parts.Length}"),
+                    $"РћС‡С–РєСѓС”С‚СЊСЃСЏ 5 РєРѕР»РѕРЅРѕРє, РѕС‚СЂРёРјР°РЅРѕ {parts.Length}"),
 
                     [_, "", _, _, _] or [_, _, "", _, _] =>
-                        new ParseFailed(
-                            "SKU або назва порожні"),
+                        new ParseFailed("SKU Р°Р±Рѕ РЅР°Р·РІР° РїРѕСЂРѕР¶РЅС–"),
 
-                            [_, _, _, _, var qty]
-                        when !int.TryParse(qty, out int q) || q < 0 =>
-                        new ParseFailed(
-                            $"кількість '{qty}' не є невід'ємним числом"),
+                        [_, _, _, _, var qty]
+                    when !int.TryParse(qty, out int q) || q < 0 =>
+                    new ParseFailed(
+                        $"РљС–Р»СЊРєС–СЃС‚СЊ '{qty}' РЅРµ С” РЅРµРІС–Рґ'С”РјРЅРёРј С‡РёСЃР»РѕРј"),
 
-                            [var id, var sku, var name, var unit, var qty] =>
+                        [var id, var sku, var name, var unit, var qty] =>
                         new ParseOk(
-                            new ProductDto(
+                            new CatalogProductData(
                                 id,
                                 sku,
                                 name,
@@ -89,13 +87,13 @@ public static class ProductCsvImporter
 
             _ =>
                 new ParseFailed(
-                    $"занадто багато колонок: {parts.Length}")
+                    $"Р—Р°РЅР°РґС‚Рѕ Р±Р°РіР°С‚Рѕ РєРѕР»РѕРЅРѕРє: {parts.Length}")
         };
     }
 
     private abstract record ParseOutcome;
 
-    private sealed record ParseOk(ProductDto Value)
+    private sealed record ParseOk(CatalogProductData Value)
         : ParseOutcome;
 
     private sealed record ParseFailed(string Reason)

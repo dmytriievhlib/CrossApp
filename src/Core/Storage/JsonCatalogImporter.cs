@@ -1,14 +1,14 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
-using System;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
-using System.Threading.Tasks;
 using System.Threading;
+using System.Threading.Tasks;
+using Core.Mapping;
 using Core.Abstractions;
 using Core.Domain;
 using Core.Dto;
-using Contracts;
 namespace Core.Storage;
 
 public sealed class JsonCatalogImporter : ICatalogImporter
@@ -36,8 +36,8 @@ public sealed class JsonCatalogImporter : ICatalogImporter
 
         int index = 0;
 
-        await foreach (ProductDto? dto in
-            JsonSerializer.DeserializeAsyncEnumerable<ProductDto>(
+        await foreach (CatalogProductData? data in
+            JsonSerializer.DeserializeAsyncEnumerable<CatalogProductData>(
                 stream,
                 Options,
                 cancellationToken: ct))
@@ -45,20 +45,20 @@ public sealed class JsonCatalogImporter : ICatalogImporter
             ct.ThrowIfCancellationRequested();
             index++;
 
-            if (dto is null)
+            if (data is null)
                 throw new DomainException(
-                    $"Порожній запис №{index} у JSON.");
+                    $"РџРѕСЂРѕР¶РЅС–Р№ Р·Р°РїРёСЃ в„–{index} Сѓ JSON.");
 
             Product product;
 
             try
             {
-                product = Product.FromDto(dto);
+                product = ProductMapper.ToProduct(data);
             }
             catch (ArgumentException ex)
             {
                 throw new DomainException(
-                    $"Помилка в записі №{index}: {ex.Message}", ex);
+                    $"РџРѕРјРёР»РєР° РІ Р·Р°РїРёСЃС– в„–{index}: {ex.Message}", ex);
             }
 
             int percentage = stream.Length == 0

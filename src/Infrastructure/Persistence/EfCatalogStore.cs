@@ -1,11 +1,14 @@
+using System;
+using System.Collections.Generic;
+
 using Core;
 using Core.Abstractions;
 using Core.Domain;
+
 using Infrastructure.Persistence.Models;
+
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using System.Collections.Generic;
-using System;
 
 namespace Infrastructure.Persistence;
 
@@ -34,7 +37,7 @@ public sealed class EfCatalogStore : ICatalogStore
 
     public Product? GetById(string id)
     {
-        var row = _db.Products
+        ProductRow? row = _db.Products
             .AsNoTracking()
             .FirstOrDefault(p => p.Id == id);
 
@@ -68,12 +71,12 @@ public sealed class EfCatalogStore : ICatalogStore
     {
         ArgumentNullException.ThrowIfNull(item);
 
-        var row = _db.Products
+        ProductRow? row = _db.Products
             .FirstOrDefault(p => p.Id == item.Id);
 
         if (row is null)
             throw new InvalidOperationException(
-                $"Запис з id={item.Id} не знайдено.");
+                $"Р—Р°РїРёСЃ Р· id={item.Id} РЅРµ Р·РЅР°Р№РґРµРЅРѕ.");
 
         row.Sku = item.Sku;
         row.Name = item.Name;
@@ -85,7 +88,7 @@ public sealed class EfCatalogStore : ICatalogStore
 
     public bool Remove(string id)
     {
-        var row = _db.Products
+        ProductRow? row = _db.Products
             .FirstOrDefault(p => p.Id == id);
 
         if (row is null)
@@ -111,7 +114,7 @@ public sealed class EfCatalogStore : ICatalogStore
                     StringComparison.OrdinalIgnoreCase))
             {
                 throw new DomainException(
-                    "Товар із таким SKU уже існує.",
+                    "РўРѕРІР°СЂ С–Р· С‚Р°РєРёРј SKU СѓР¶Рµ С–СЃРЅСѓС”.",
                     ex);
             }
 

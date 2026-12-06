@@ -1,7 +1,9 @@
-using Core.Domain;
-using Core.Storage;
 using System;
 using System.IO;
+
+using Core.Domain;
+using Core.Storage;
+
 using Xunit;
 
 namespace Core.Tests;
@@ -28,11 +30,11 @@ public sealed class FileCatalogStoreTests : IDisposable
             _testDirectory,
             "catalog.json");
 
-        Product expected = Product.Create(
+        var expected = Product.Create(
             "test001",
             "SKU-TEST-001",
-            "Тестовий товар",
-            "шт.",
+            "РўРµСЃС‚РѕРІРёР№ С‚РѕРІР°СЂ",
+            "С€С‚.",
             25);
 
         // Act
@@ -40,7 +42,7 @@ public sealed class FileCatalogStoreTests : IDisposable
         firstStore.Add(expected);
 
         var secondStore = new FileCatalogStore(filePath);
-        var products = secondStore.List();
+        IReadOnlyList<Product> products = secondStore.List();
 
         // Assert
         Product actual = Assert.Single(products);

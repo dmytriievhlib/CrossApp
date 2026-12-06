@@ -1,11 +1,12 @@
-using Core.Abstractions;
-using Core.Domain;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using Core.Mapping;
+using Core.Abstractions;
+using Core.Domain;
 
 namespace Core.Export;
 
@@ -30,7 +31,7 @@ public sealed class JsonCatalogExporter : ICatalogExporter
         }
 
         var dtos = products
-            .Select(product => product.ToDto())
+            .Select(ProductMapper.ToData)
             .ToList();
 
         string json = JsonSerializer.Serialize(dtos, Options);

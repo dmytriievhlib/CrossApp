@@ -1,4 +1,4 @@
-﻿
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -8,12 +8,16 @@ using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
+
 using Core;
 using Core.Abstractions;
 using Core.Configuration;
+
+using Core.Domain;
 using Core.Reports;
 using Core.Services;
 using Core.Storage;
+
 using Microsoft.Extensions.Configuration;
 
 // --------------------------------------------------
@@ -55,7 +59,7 @@ string[] configurationArgs = args
 // 3. Побудова конфігурації
 // --------------------------------------------------
 
-var configurationBuilder = new ConfigurationBuilder()
+IConfigurationBuilder configurationBuilder = new ConfigurationBuilder()
     .SetBasePath(baseDirectory)
     .AddJsonFile(
         "appsettings.json",
@@ -87,7 +91,7 @@ if (legacyDataPath is not null)
 
 // Аргументи командного рядка мають найвищий пріоритет.
 
-var config = configurationBuilder
+IConfigurationRoot config = configurationBuilder
     .AddCommandLine(configurationArgs)
     .Build();
 
@@ -154,7 +158,7 @@ Console.WriteLine(
 // 6. Створення сховища та сервісів
 // --------------------------------------------------
 
-var store = StoreFactory.Create(
+ICatalogStore store = StoreFactory.Create(
     args,
     options,
     baseDirectory);
@@ -314,7 +318,7 @@ try
 
         case "report-top":
             {
-                var result = reportService.TopByQuantity(
+                IReadOnlyList<StockLine> result = reportService.TopByQuantity(
                     service.All(),
                     5);
 
@@ -328,7 +332,7 @@ try
                     "Кількість",
                     "Одиниця");
 
-                foreach (var item in result)
+                foreach (StockLine item in result)
                 {
                     Console.WriteLine(
                         "{0,-15} {1,-25} {2,10} {3,-10}",
@@ -349,7 +353,7 @@ try
             {
                 const int threshold = 10;
 
-                var result = reportService.LowStock(
+                IReadOnlyList<StockLine> result = reportService.LowStock(
                     service.All(),
                     threshold);
 
@@ -357,7 +361,7 @@ try
                 Console.WriteLine(
                     $"ТОВАРИ З ЗАЛИШКОМ МЕНШЕ {threshold}");
 
-                foreach (var item in result)
+                foreach (StockLine item in result)
                 {
                     Console.WriteLine(
                         $"{item.Sku,-15} {item.Name,-25} " +
@@ -373,14 +377,14 @@ try
 
         case "report-groups":
             {
-                var result = reportService.ByUnit(
+                IReadOnlyList<GroupSummary> result = reportService.ByUnit(
                     service.All());
 
                 Console.WriteLine();
                 Console.WriteLine(
                     "ГРУПУВАННЯ ТОВАРІВ ЗА ОДИНИЦЕЮ");
 
-                foreach (var group in result)
+                foreach (GroupSummary group in result)
                 {
                     Console.WriteLine(
                         $"{group.Key,-15} " +
@@ -397,7 +401,7 @@ try
 
         case "report-sum":
             {
-                var totals = reportService.Totals(
+                (int Items, int Total, double Average, int Max) totals = reportService.Totals(
                     service.All());
 
                 Console.WriteLine();
@@ -428,7 +432,7 @@ try
                 Console.WriteLine(
                     "ДЕМОНСТРАЦІЯ ВІДКЛАДЕНОГО ВИКОНАННЯ LINQ");
 
-                var query = service.All()
+                IOrderedEnumerable<Product> query = service.All()
                     .Where(p => p.Quantity > 0)
                     .OrderBy(p => p.Name);
 
@@ -439,7 +443,7 @@ try
                 Console.WriteLine(
                     "Результат після початку перебирання:");
 
-                foreach (var product in query)
+                foreach (Product? product in query)
                 {
                     Console.WriteLine(
                         $"{product.Name,-25} " +
@@ -455,7 +459,7 @@ try
 
         case "report-top-units":
             {
-                var result = reportService.TopUnits(
+                IReadOnlyList<GroupSummary> result = reportService.TopUnits(
                     service.All(),
                     5);
 
@@ -463,7 +467,7 @@ try
                 Console.WriteLine(
                     "ТОП-5 ОДИНИЦЬ ЗА ЗАГАЛЬНОЮ КІЛЬКІСТЮ");
 
-                foreach (var group in result)
+                foreach (GroupSummary group in result)
                 {
                     Console.WriteLine(
                         $"{group.Key,-15} " +
@@ -480,14 +484,14 @@ try
 
         case "report-groups-query":
             {
-                var result = reportService.ByUnitQuerySyntax(
+                IReadOnlyList<GroupSummary> result = reportService.ByUnitQuerySyntax(
                     service.All());
 
                 Console.WriteLine();
                 Console.WriteLine(
                     "ГРУПУВАННЯ ЗА ДОПОМОГОЮ QUERY SYNTAX");
 
-                foreach (var group in result)
+                foreach (GroupSummary group in result)
                 {
                     Console.WriteLine(
                         $"{group.Key,-15} " +
@@ -504,8 +508,8 @@ try
 
         case "report-join":
             {
-                var products = service.All();
-                var groups = reportService.ByUnit(products);
+                IReadOnlyList<Product> products = service.All();
+                IReadOnlyList<GroupSummary> groups = reportService.ByUnit(products);
 
                 var query =
                     from product in products
@@ -543,11 +547,11 @@ try
 
         case "report-benchmark":
             {
-                var products = service.All();
+                IReadOnlyList<Product> products = service.All();
 
                 var stopwatch = Stopwatch.StartNew();
 
-                var methodResult =
+                IReadOnlyList<GroupSummary> methodResult =
                     reportService.ByUnit(products);
 
                 stopwatch.Stop();
@@ -556,7 +560,7 @@ try
 
                 stopwatch.Restart();
 
-                var queryResult =
+                IReadOnlyList<GroupSummary> queryResult =
                     reportService.ByUnitQuerySyntax(products);
 
                 stopwatch.Stop();

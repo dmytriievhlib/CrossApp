@@ -18,7 +18,7 @@ public sealed class Order
     {
         if (string.IsNullOrWhiteSpace(id))
             throw new ArgumentException(
-                "Ідентифікатор замовлення обов'язковий",
+                "Р†РґРµРЅС‚РёС„С–РєР°С‚РѕСЂ Р·Р°РјРѕРІР»РµРЅРЅСЏ РѕР±РѕРІ'СЏР·РєРѕРІРёР№",
                 nameof(id));
 
         return new Order(id.Trim());
@@ -36,13 +36,16 @@ public sealed class Order
         if (!allowed)
         {
             throw new InvalidOperationException(
-                $"Недозволений перехід " +
-                $"{Status} → {newStatus}");
+                $"РќРµРґРѕР·РІРѕР»РµРЅРёР№ РїРµСЂРµС…С–Рґ " +
+                $"{Status} в†’ {newStatus}");
         }
 
         Status = newStatus;
     }
 
-    public override string ToString() =>
-        $"Замовлення {Id}: {Status}";
+
+    public override string ToString()
+    {
+        return $"Р—Р°РјРѕРІР»РµРЅРЅСЏ {Id}: {Status}";
+    }
 }

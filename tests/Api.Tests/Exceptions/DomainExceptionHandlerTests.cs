@@ -1,11 +1,15 @@
 
 using System.IO;
 using System.Net;
-using System.Threading.Tasks;
 using System.Threading;
+using System.Threading.Tasks;
+
 using Api.Exceptions;
+
 using Core;
+
 using Microsoft.AspNetCore.Http;
+
 using Xunit;
 
 namespace Api.Tests.Exceptions;
@@ -22,7 +26,7 @@ public class DomainExceptionHandlerTests
         context.Response.Body = new MemoryStream();
 
         var exception = new DomainException(
-            "Товар із таким SKU вже існує.");
+            "РўРѕРІР°СЂ С–Р· С‚Р°РєРёРј SKU РІР¶Рµ С–СЃРЅСѓС”.");
 
         // Act
         bool handled = await handler.TryHandleAsync(
@@ -43,7 +47,7 @@ public class DomainExceptionHandlerTests
         string responseBody = await reader.ReadToEndAsync();
 
         Assert.Contains(
-            "Товар із таким SKU вже існує.",
+            "РўРѕРІР°СЂ С–Р· С‚Р°РєРёРј SKU РІР¶Рµ С–СЃРЅСѓС”.",
             responseBody);
     }
 }
