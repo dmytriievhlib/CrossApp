@@ -1,14 +1,16 @@
-using Core;
-using Core.Abstractions;
-using Core.Domain;
-using Core.Services;
-using Core.Storage;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
+
+using Core;
+using Core.Abstractions;
+using Core.Domain;
+using Core.Services;
+using Core.Storage;
+
 using Xunit;
 
 namespace Core.Tests;
@@ -77,7 +79,7 @@ public class ImportTests
                 await Assert.ThrowsAsync<DomainException>(
                     () => importer.LoadAsync(path));
 
-            Assert.Contains("записі №1", exception.Message);
+            Assert.Contains("Р·Р°РїРёСЃС– в„–1", exception.Message);
         }
         finally
         {
@@ -95,7 +97,7 @@ public class ImportTests
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
             () => importer.LoadAsync(
-                "неіснуючий-файл.json",
+                "РЅРµС–СЃРЅСѓСЋС‡РёР№-С„Р°Р№Р».json",
                 cts.Token));
     }
 

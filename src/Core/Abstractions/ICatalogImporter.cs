@@ -1,19 +1,20 @@
-using Core.Domain;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using System.Threading;
 using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+
+using Core.Domain;
 
 namespace Core.Abstractions;
 
 public interface ICatalogImporter
 {
-    IAsyncEnumerable<Product> StreamAsync(
+    public IAsyncEnumerable<Product> StreamAsync(
         string path,
         IProgress<int>? progress = null,
         CancellationToken ct = default);
 
-    Task<IReadOnlyList<Product>> LoadAsync(
+    public Task<IReadOnlyList<Product>> LoadAsync(
         string path,
         CancellationToken ct = default);
 }

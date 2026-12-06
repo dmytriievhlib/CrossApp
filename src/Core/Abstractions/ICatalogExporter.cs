@@ -1,5 +1,6 @@
-using Core.Domain;
 using System.Collections.Generic;
+
+using Core.Domain;
 
 namespace Core.Abstractions;
 

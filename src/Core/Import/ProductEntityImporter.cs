@@ -1,45 +1,46 @@
+using System;
+using System.Collections.Generic;
+
 using Core.Domain;
-using Contracts;
 using Core.Dto;
+using Core.Mapping;
 
 namespace Core.Import;
 
 public static class ProductEntityImporter
 {
     public static EntityImportResult<Product> FromImportResult(
-        ImportResult<ProductDto> result)
+        ImportResult<CatalogProductData> result)
     {
         var products = new List<Product>();
         var errors = new List<string>(result.Errors);
 
         for (int i = 0; i < result.Items.Count; i++)
         {
-            ProductDto dto = result.Items[i];
+            CatalogProductData data = result.Items[i];
 
             try
             {
-                Product product = Product.FromDto(dto);
+                Product product = ProductMapper.ToProduct(data);
                 products.Add(product);
             }
             catch (ArgumentOutOfRangeException ex)
             {
                 errors.Add(
-                    $"åëåìåíò {i + 1} ({dto.Id}): {ex.Message}");
+                    $"Ð•Ð»ÐµÐ¼ÐµÐ½Ñ‚ {i + 1} ({data.Id}): {ex.Message}");
             }
             catch (ArgumentException ex)
             {
                 errors.Add(
-                    $"åëåìåíò {i + 1} ({dto.Id}): {ex.Message}");
+                    $"Ð•Ð»ÐµÐ¼ÐµÐ½Ñ‚ {i + 1} ({data.Id}): {ex.Message}");
             }
             catch (InvalidOperationException ex)
             {
                 errors.Add(
-                    $"åëåìåíò {i + 1} ({dto.Id}): {ex.Message}");
+                    $"Ð•Ð»ÐµÐ¼ÐµÐ½Ñ‚ {i + 1} ({data.Id}): {ex.Message}");
             }
         }
 
-        return new EntityImportResult<Product>(
-            products,
-            errors);
+        return new EntityImportResult<Product>(products, errors);
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+
 using Core.Domain;
 
 namespace Core.Reports;
@@ -66,7 +67,7 @@ public sealed class ReportService
     {
         ArgumentNullException.ThrowIfNull(source);
 
-        var query =
+        IEnumerable<GroupSummary> query =
             from product in source
             group product by product.Unit into unitGroup
             let count = unitGroup.Count()

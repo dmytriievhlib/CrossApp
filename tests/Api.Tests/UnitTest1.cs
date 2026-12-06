@@ -1,7 +1,10 @@
-﻿using System.Net;
+using System.Net;
 using System.Net.Http.Json;
+
 using Contracts;
+
 using Infrastructure.Persistence;
+
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -9,6 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+
 using Xunit;
 
 namespace Api.Tests;
@@ -41,10 +45,10 @@ public class ProductsApiTests : IClassFixture<ApiFactory>
     {
         _client = factory.CreateClient();
 
-        // Створення чистої тестової бази даних
-        using var scope = factory.Services.CreateScope();
+        // РЎС‚РІРѕСЂРµРЅРЅСЏ С‡РёСЃС‚РѕС— С‚РµСЃС‚РѕРІРѕС— Р±Р°Р·Рё РґР°РЅРёС…
+        using IServiceScope scope = factory.Services.CreateScope();
 
-        var db = scope.ServiceProvider
+        AppDbContext db = scope.ServiceProvider
             .GetRequiredService<AppDbContext>();
 
         db.Database.EnsureCreated();
@@ -57,28 +61,28 @@ public class ProductsApiTests : IClassFixture<ApiFactory>
         var request = new SaveProductRequest
         {
             Sku = "TEST-001",
-            Name = "Інтеграційний товар",
-            Unit = "шт.",
+            Name = "Р†РЅС‚РµРіСЂР°С†С–Р№РЅРёР№ С‚РѕРІР°СЂ",
+            Unit = "С€С‚.",
             Quantity = 5
         };
 
-        // Act: створення товару
-        var postResponse = await _client.PostAsJsonAsync(
-            "/api/products",
+        // Act: СЃС‚РІРѕСЂРµРЅРЅСЏ С‚РѕРІР°СЂСѓ
+        HttpResponseMessage postResponse = await _client.PostAsJsonAsync(
+            "/api/v1/products",
             request);
 
-        // Assert: перевірка створення
+        // Assert: РїРµСЂРµРІС–СЂРєР° СЃС‚РІРѕСЂРµРЅРЅСЏ
         Assert.Equal(
             HttpStatusCode.Created,
             postResponse.StatusCode);
 
         Assert.NotNull(postResponse.Headers.Location);
 
-        // Act: отримання товару за адресою Location
-        var getResponse = await _client.GetAsync(
+        // Act: РѕС‚СЂРёРјР°РЅРЅСЏ С‚РѕРІР°СЂСѓ Р·Р° Р°РґСЂРµСЃРѕСЋ Location
+        HttpResponseMessage getResponse = await _client.GetAsync(
             postResponse.Headers.Location);
 
-        // Assert: перевірка отримання
+        // Assert: РїРµСЂРµРІС–СЂРєР° РѕС‚СЂРёРјР°РЅРЅСЏ
         Assert.Equal(
             HttpStatusCode.OK,
             getResponse.StatusCode);

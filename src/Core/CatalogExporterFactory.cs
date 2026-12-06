@@ -1,6 +1,7 @@
+using System;
+
 using Core.Abstractions;
 using Core.Export;
-using System;
 
 namespace Core.Storage;
 
@@ -14,8 +15,8 @@ public static class CatalogExporterFactory
             "csv" => new CsvCatalogExporter(),
 
             _ => throw new ArgumentException(
-                $"Непідтримуваний формат експорту: {format}. " +
-                "Доступні формати: json, csv.")
+                $"РќРµРїС–РґС‚СЂРёРјСѓРІР°РЅРёР№ С„РѕСЂРјР°С‚ РµРєСЃРїРѕСЂС‚Сѓ: {format}. " +
+                "Р”РѕСЃС‚СѓРїРЅС– С„РѕСЂРјР°С‚Рё: json, csv.")
         };
     }
 }

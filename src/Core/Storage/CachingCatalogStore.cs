@@ -1,7 +1,8 @@
+using System;
+using System.Collections.Generic;
+
 using Core.Abstractions;
 using Core.Domain;
-using System.Collections.Generic;
-using System;
 
 namespace Core.Storage;
 
@@ -17,8 +18,10 @@ public sealed class CachingCatalogStore : ICatalogStore
             ?? throw new ArgumentNullException(nameof(inner));
     }
 
-    public IReadOnlyList<Product> List() =>
-        _inner.List();
+    public IReadOnlyList<Product> List()
+    {
+        return _inner.List();
+    }
 
     public Product? GetById(string id)
     {

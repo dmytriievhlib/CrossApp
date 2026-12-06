@@ -1,10 +1,11 @@
 using System;
+
 using Web.Components;
 using Web.Services;
-var builder = WebApplication.CreateBuilder(args);
-var apiBaseUrl = builder.Configuration["Api:BaseUrl"]
+WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+string apiBaseUrl = builder.Configuration["Api:BaseUrl"]
     ?? throw new InvalidOperationException(
-        "Не задано налаштування Api:BaseUrl.");
+        "РќРµ Р·Р°РґР°РЅРѕ РЅР°Р»Р°С€С‚СѓРІР°РЅРЅСЏ Api:BaseUrl.");
 
 builder.Services.AddHttpClient<ProductsApiClient>(client =>
 {
@@ -14,7 +15,7 @@ builder.Services.AddHttpClient<ProductsApiClient>(client =>
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-var app = builder.Build();
+WebApplication app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

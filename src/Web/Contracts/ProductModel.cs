@@ -7,22 +7,22 @@ public sealed class ProductModel
 {
     public string Id { get; set; } = "";
 
-    [Required(ErrorMessage = "Вкажіть артикул.")]
-    [StringLength(50, ErrorMessage = "Артикул не може перевищувати 50 символів.")]
+    [Required(ErrorMessage = "Р’РєР°Р¶С–С‚СЊ Р°СЂС‚РёРєСѓР».")]
+    [StringLength(50, ErrorMessage = "РђСЂС‚РёРєСѓР» РЅРµ РјРѕР¶Рµ РїРµСЂРµРІРёС‰СѓРІР°С‚Рё 50 СЃРёРјРІРѕР»С–РІ.")]
     public string Sku { get; set; } = "";
 
-    [Required(ErrorMessage = "Вкажіть назву товару.")]
-    [StringLength(150, ErrorMessage = "Назва не може перевищувати 150 символів.")]
+    [Required(ErrorMessage = "Р’РєР°Р¶С–С‚СЊ РЅР°Р·РІСѓ С‚РѕРІР°СЂСѓ.")]
+    [StringLength(150, ErrorMessage = "РќР°Р·РІР° РЅРµ РјРѕР¶Рµ РїРµСЂРµРІРёС‰СѓРІР°С‚Рё 150 СЃРёРјРІРѕР»С–РІ.")]
     public string Name { get; set; } = "";
 
-    [Required(ErrorMessage = "Вкажіть одиницю вимірювання.")]
-    [StringLength(20, ErrorMessage = "Одиниця вимірювання не може перевищувати 20 символів.")]
+    [Required(ErrorMessage = "Р’РєР°Р¶С–С‚СЊ РѕРґРёРЅРёС†СЋ РІРёРјС–СЂСЋРІР°РЅРЅСЏ.")]
+    [StringLength(20, ErrorMessage = "РћРґРёРЅРёС†СЏ РІРёРјС–СЂСЋРІР°РЅРЅСЏ РЅРµ РјРѕР¶Рµ РїРµСЂРµРІРёС‰СѓРІР°С‚Рё 20 СЃРёРјРІРѕР»С–РІ.")]
     public string Unit { get; set; } = "";
 
-    [Range(0, int.MaxValue, ErrorMessage = "Кількість не може бути від'ємною.")]
+    [Range(0, int.MaxValue, ErrorMessage = "РљС–Р»СЊРєС–СЃС‚СЊ РЅРµ РјРѕР¶Рµ Р±СѓС‚Рё РІС–Рґ'С”РјРЅРѕСЋ.")]
     public int Quantity { get; set; }
 
-    [StringLength(500, ErrorMessage = "Примітка не може перевищувати 500 символів.")]
+    [StringLength(500, ErrorMessage = "РџСЂРёРјС–С‚РєР° РЅРµ РјРѕР¶Рµ РїРµСЂРµРІРёС‰СѓРІР°С‚Рё 500 СЃРёРјРІРѕР»С–РІ.")]
     public string? Note { get; set; }
 }
 
@@ -42,6 +42,17 @@ public sealed record ApiResult(
     string? Message = null,
     Dictionary<string, string[]>? Errors = null);
 
-public sealed record ValidationProblemResponse(
-    string? Title,
-    Dictionary<string, string[]>? Errors);
+public sealed class ProblemDetailsResponse
+{
+    public string? Type { get; set; }
+
+    public string? Title { get; set; }
+
+    public int? Status { get; set; }
+
+    public string? Detail { get; set; }
+
+    public string? Instance { get; set; }
+
+    public Dictionary<string, string[]>? Errors { get; set; }
+}

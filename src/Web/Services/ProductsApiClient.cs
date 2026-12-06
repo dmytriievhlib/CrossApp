@@ -1,9 +1,9 @@
-
 using System;
 using System.Net;
 using System.Net.Http.Json;
-using System.Threading.Tasks;
 using System.Threading;
+using System.Threading.Tasks;
+
 using Web.Contracts;
 
 namespace Web.Services;
@@ -11,37 +11,53 @@ namespace Web.Services;
 public sealed class ProductsApiClient(HttpClient http)
 {
     public async Task<ProductsPage> ListAsync(
-    int page = 1,
-    int pageSize = 10,
-    string? search = null,
-    string sortBy = "name",
-    string sortOrder = "asc",
-    CancellationToken ct = default)
+        int page = 1,
+        int pageSize = 10,
+        string? search = null,
+        string sortBy = "name",
+        string sortOrder = "asc",
+        CancellationToken ct = default)
     {
-        var url = $"api/products?page={page}&pageSize={pageSize}"
+        string url = $"api/v1/products?page={page}&pageSize={pageSize}"
             + $"&sortBy={Uri.EscapeDataString(sortBy)}"
             + $"&sortOrder={Uri.EscapeDataString(sortOrder)}";
 
         if (!string.IsNullOrWhiteSpace(search))
-        {
             url += $"&search={Uri.EscapeDataString(search)}";
+
+        using HttpResponseMessage response = await http.GetAsync(url, ct);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            ProblemDetailsResult problem = await ReadProblemAsync(response, ct);
+            throw new HttpRequestException(
+                problem.Message,
+                null,
+                response.StatusCode);
         }
 
-        return await http.GetFromJsonAsync<ProductsPage>(url, ct)
-            ?? new ProductsPage();
+        return await response.Content.ReadFromJsonAsync<ProductsPage>(
+            cancellationToken: ct) ?? new ProductsPage();
     }
 
     public async Task<ProductModel?> FindAsync(
         string id,
         CancellationToken ct = default)
     {
-        using var response = await http.GetAsync(
-            $"api/products/{Uri.EscapeDataString(id)}", ct);
+        using HttpResponseMessage response = await http.GetAsync(
+            $"api/v1/products/{Uri.EscapeDataString(id)}", ct);
 
         if (response.StatusCode == HttpStatusCode.NotFound)
             return null;
 
-        response.EnsureSuccessStatusCode();
+        if (!response.IsSuccessStatusCode)
+        {
+            ProblemDetailsResult problem = await ReadProblemAsync(response, ct);
+            throw new HttpRequestException(
+                problem.Message,
+                null,
+                response.StatusCode);
+        }
 
         return await response.Content.ReadFromJsonAsync<ProductModel>(
             cancellationToken: ct);
@@ -53,7 +69,7 @@ public sealed class ProductsApiClient(HttpClient http)
     {
         return SendAsync(
             HttpMethod.Post,
-            "api/products",
+            "api/v1/products",
             model,
             ct);
     }
@@ -64,7 +80,7 @@ public sealed class ProductsApiClient(HttpClient http)
     {
         return SendAsync(
             HttpMethod.Put,
-            $"api/products/{Uri.EscapeDataString(model.Id)}",
+            $"api/v1/products/{Uri.EscapeDataString(model.Id)}",
             model,
             ct);
     }
@@ -75,24 +91,24 @@ public sealed class ProductsApiClient(HttpClient http)
     {
         try
         {
-            using var response = await http.DeleteAsync(
-                $"api/products/{Uri.EscapeDataString(id)}", ct);
+            using HttpResponseMessage response = await http.DeleteAsync(
+                $"api/v1/products/{Uri.EscapeDataString(id)}", ct);
 
             if (response.IsSuccessStatusCode)
                 return new ApiResult(true);
 
-            if (response.StatusCode == HttpStatusCode.NotFound)
-                return new ApiResult(false, "Товар не знайдено.");
+            ProblemDetailsResult problem = await ReadProblemAsync(response, ct);
 
             return new ApiResult(
                 false,
-                $"Помилка сервера: {(int)response.StatusCode}.");
+                problem.Message,
+                problem.Errors);
         }
         catch (HttpRequestException)
         {
             return new ApiResult(
                 false,
-                "API недоступний. Перевірте, чи запущено src/Api.");
+                "API Р Р…Р ВµР Т‘Р С•РЎРѓРЎвЂљРЎС“Р С—Р Р…Р С‘Р в„–. Р СџР ВµРЎР‚Р ВµР Р†РЎвЂ“РЎР‚РЎвЂљР Вµ, РЎвЂЎР С‘ Р В·Р В°Р С—РЎС“РЎвЂ°Р ВµР Р…Р С• src/Api.");
         }
     }
 
@@ -117,46 +133,48 @@ public sealed class ProductsApiClient(HttpClient http)
                 Content = JsonContent.Create(requestBody)
             };
 
-            using var response = await http.SendAsync(request, ct);
+            using HttpResponseMessage response = await http.SendAsync(request, ct);
 
             if (response.IsSuccessStatusCode)
                 return new ApiResult(true);
 
-            if (response.StatusCode == HttpStatusCode.NotFound)
-            {
-                return new ApiResult(
-                    false,
-                    "Товар не знайдено. Можливо, його вже видалили.");
-            }
-
-            if (response.StatusCode == HttpStatusCode.Conflict)
-            {
-                return new ApiResult(
-                    false,
-                    "Конфлікт даних. Можливо, такий SKU вже існує.");
-            }
-
-            if (response.StatusCode == HttpStatusCode.BadRequest)
-            {
-                var problem =
-                    await response.Content.ReadFromJsonAsync
-                        <ValidationProblemResponse>(ct);
-
-                return new ApiResult(
-                    false,
-                    problem?.Title ?? "Дані не пройшли перевірку.",
-                    problem?.Errors);
-            }
+            ProblemDetailsResult problem = await ReadProblemAsync(response, ct);
 
             return new ApiResult(
                 false,
-                $"Помилка сервера: {(int)response.StatusCode}.");
+                problem.Message,
+                problem.Errors);
         }
         catch (HttpRequestException)
         {
             return new ApiResult(
                 false,
-                "API недоступний. Перевірте, чи запущено src/Api.");
+                "API Р Р…Р ВµР Т‘Р С•РЎРѓРЎвЂљРЎС“Р С—Р Р…Р С‘Р в„–. Р СџР ВµРЎР‚Р ВµР Р†РЎвЂ“РЎР‚РЎвЂљР Вµ, РЎвЂЎР С‘ Р В·Р В°Р С—РЎС“РЎвЂ°Р ВµР Р…Р С• src/Api.");
         }
     }
+
+    private static async Task<ProblemDetailsResult> ReadProblemAsync(
+        HttpResponseMessage response,
+        CancellationToken ct)
+    {
+        ProblemDetailsResponse? problem = await response.Content
+            .ReadFromJsonAsync<ProblemDetailsResponse>(
+                cancellationToken: ct);
+
+        string? message = problem?.Detail;
+
+        if (string.IsNullOrWhiteSpace(message))
+            message = problem?.Title;
+
+        if (string.IsNullOrWhiteSpace(message))
+            message = $"Р СџР С•Р СР С‘Р В»Р С”Р В° API: {(int)response.StatusCode}.";
+
+        return new ProblemDetailsResult(
+            message,
+            problem?.Errors);
+    }
+
+    private sealed record ProblemDetailsResult(
+        string Message,
+        System.Collections.Generic.Dictionary<string, string[]>? Errors);
 }

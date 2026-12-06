@@ -1,9 +1,11 @@
+using System;
+using System.IO;
+
 using Infrastructure.Persistence;
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.IO;
 
 namespace Infrastructure;
 
@@ -14,12 +16,12 @@ public static class DependencyInjection
         IConfiguration configuration,
         string contentRootPath)
     {
-        var connectionString =
+        string connectionString =
             configuration.GetConnectionString("AppDb")
             ?? throw new InvalidOperationException(
-                "Connection string 'AppDb' не знайдено.");
+                "Connection string 'AppDb' РЅРµ Р·РЅР°Р№РґРµРЅРѕ.");
 
-        var databasePath = connectionString
+        string databasePath = connectionString
             .Replace("Data Source=", "", StringComparison.OrdinalIgnoreCase)
             .Trim();
 
@@ -30,12 +32,12 @@ public static class DependencyInjection
                 databasePath);
         }
 
-        var directory = Path.GetDirectoryName(databasePath);
+        string? directory = Path.GetDirectoryName(databasePath);
 
         if (!string.IsNullOrWhiteSpace(directory))
             Directory.CreateDirectory(directory);
 
-        var resolvedConnectionString =
+        string resolvedConnectionString =
             $"Data Source={databasePath}";
 
         services.AddDbContext<AppDbContext>(options =>

@@ -1,7 +1,9 @@
+using System;
+using System.Collections.Generic;
+
 using Core.Domain;
 using Core.Reports;
-using System.Collections.Generic;
-using System;
+
 using Xunit;
 
 namespace Core.Tests;
@@ -12,10 +14,10 @@ public class ReportServiceTests
     {
         return new List<Product>
         {
-            Product.Create("1", "SKU-MID", "Середній товар", "шт.", 20),
-            Product.Create("2", "SKU-BIG", "Великий товар", "шт.", 50),
-            Product.Create("3", "SKU-LOW", "Малий товар", "кг", 3),
-            Product.Create("4", "SKU-LOW2", "Ще один малий товар", "кг", 3)
+            Product.Create("1", "SKU-MID", "РЎРµСЂРµРґРЅС–Р№ С‚РѕРІР°СЂ", "С€С‚.", 20),
+            Product.Create("2", "SKU-BIG", "Р’РµР»РёРєРёР№ С‚РѕРІР°СЂ", "С€С‚.", 50),
+            Product.Create("3", "SKU-LOW", "РњР°Р»РёР№ С‚РѕРІР°СЂ", "РєРі", 3),
+            Product.Create("4", "SKU-LOW2", "Р©Рµ РѕРґРёРЅ РјР°Р»РёР№ С‚РѕРІР°СЂ", "РєРі", 3)
         };
     }
 
@@ -24,7 +26,7 @@ public class ReportServiceTests
     {
         var service = new ReportService();
 
-        var result = service.TopByQuantity(CreateProducts(), 2);
+        IReadOnlyList<StockLine> result = service.TopByQuantity(CreateProducts(), 2);
 
         Assert.Equal(2, result.Count);
         Assert.Equal("SKU-BIG", result[0].Sku);
@@ -36,7 +38,7 @@ public class ReportServiceTests
     {
         var service = new ReportService();
 
-        var result = service.LowStock(CreateProducts(), 10);
+        IReadOnlyList<StockLine> result = service.LowStock(CreateProducts(), 10);
 
         Assert.Equal(2, result.Count);
         Assert.All(result, item => Assert.True(item.Quantity < 10));
@@ -49,7 +51,7 @@ public class ReportServiceTests
     {
         var service = new ReportService();
 
-        var result = service.Totals(CreateProducts());
+        (int Items, int Total, double Average, int Max) result = service.Totals(CreateProducts());
 
         Assert.Equal(4, result.Items);
         Assert.Equal(76, result.Total);
@@ -62,7 +64,7 @@ public class ReportServiceTests
     {
         var service = new ReportService();
 
-        var result = service.Totals(Array.Empty<Product>());
+        (int Items, int Total, double Average, int Max) result = service.Totals(Array.Empty<Product>());
 
         Assert.Equal(0, result.Items);
         Assert.Equal(0, result.Total);

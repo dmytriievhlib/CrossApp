@@ -1,9 +1,11 @@
 
+using System;
+using System.Threading;
+
 using Core;
+
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using System.Threading;
-using System;
 
 namespace Api.Exceptions;
 

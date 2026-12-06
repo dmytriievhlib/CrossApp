@@ -1,8 +1,10 @@
+using System;
+
 using Core.Domain;
 using Core.Events;
 using Core.Services;
 using Core.Storage;
-using System;
+
 using Xunit;
 
 namespace Core.Tests;
@@ -16,7 +18,7 @@ public class CatalogServiceTests
         var service = new CatalogService(store);
 
         Product product = service.Add(
-            "SKU-001", "Тестовий товар", "шт.", 10);
+            "SKU-001", "РўРµСЃС‚РѕРІРёР№ С‚РѕРІР°СЂ", "С€С‚.", 10);
 
         Assert.Throws<ArgumentOutOfRangeException>(
             () => service.Receive(product.Id, -2));
@@ -40,7 +42,7 @@ public class CatalogServiceTests
         };
 
         Product product = service.Add(
-            "SKU-002", "Новий товар", "шт.", 5);
+            "SKU-002", "РќРѕРІРёР№ С‚РѕРІР°СЂ", "С€С‚.", 5);
 
         Assert.Equal(1, eventCount);
         Assert.NotNull(receivedEvent);
@@ -56,7 +58,7 @@ public class CatalogServiceTests
         var store = new InMemoryCatalogStore();
         var service = new CatalogService(store);
 
-        var eventCount = 0;
+        int eventCount = 0;
 
         service.Changed += (_, _) => eventCount++;
 
@@ -65,8 +67,8 @@ public class CatalogServiceTests
         // Act
         Product product = service.Add(
             "TEST-001",
-            "Тестовий товар",
-            "шт.",
+            "РўРµСЃС‚РѕРІРёР№ С‚РѕРІР°СЂ",
+            "С€С‚.",
             10);
 
         // Assert

@@ -1,7 +1,8 @@
 
-using Core.Abstractions;
-using System.IO;
 using System;
+using System.IO;
+
+using Core.Abstractions;
 
 namespace Core.Notifications;
 
@@ -14,7 +15,7 @@ public sealed class FileSink : INotificationSink
         if (string.IsNullOrWhiteSpace(path))
         {
             throw new ArgumentException(
-                "Шлях до журналу не може бути порожнім.",
+                "РЁР»СЏС… РґРѕ Р¶СѓСЂРЅР°Р»Сѓ РЅРµ РјРѕР¶Рµ Р±СѓС‚Рё РїРѕСЂРѕР¶РЅС–Рј.",
                 nameof(path));
         }
 

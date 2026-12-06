@@ -1,47 +1,48 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using System.Text.Json;
-using Contracts;
+
 using Core.Dto;
 
 namespace Core.Import;
 
 public static class ProductJsonImporter
 {
-    public static ImportResult<ProductDto> Load(string path)
+    public static ImportResult<CatalogProductData> Load(string path)
     {
-        var items = new List<ProductDto>();
+        var items = new List<CatalogProductData>();
         var errors = new List<string>();
 
         try
         {
-            string json = File.ReadAllText(path, System.Text.Encoding.UTF8);
+            string json = File.ReadAllText(path, Encoding.UTF8);
 
             var options = new JsonSerializerOptions
             {
                 PropertyNameCaseInsensitive = true
             };
 
-            List<ProductDto>? products =
-                JsonSerializer.Deserialize<List<ProductDto>>(json, options);
+            List<CatalogProductData>? products =
+                JsonSerializer.Deserialize<List<CatalogProductData>>(json, options);
 
             if (products is null)
             {
-                errors.Add("JSON не містить списку товарів.");
-                return new ImportResult<ProductDto>(items, errors);
+                errors.Add("JSON РЅРµ РјС–СЃС‚РёС‚СЊ СЃРїРёСЃРєСѓ С‚РѕРІР°СЂС–РІ.");
+                return new ImportResult<CatalogProductData>(items, errors);
             }
 
             items.AddRange(products);
         }
         catch (JsonException ex)
         {
-            errors.Add($"Помилка JSON: {ex.Message}");
+            errors.Add($"РџРѕРјРёР»РєР° JSON: {ex.Message}");
         }
         catch (IOException ex)
         {
-            errors.Add($"Помилка читання файлу: {ex.Message}");
+            errors.Add($"РџРѕРјРёР»РєР° С‡РёС‚Р°РЅРЅСЏ С„Р°Р№Р»Сѓ: {ex.Message}");
         }
 
-        return new ImportResult<ProductDto>(items, errors);
+        return new ImportResult<CatalogProductData>(items, errors);
     }
 }

@@ -1,5 +1,6 @@
-using Contracts;
 using System;
+
+
 
 namespace Core.Domain;
 
@@ -27,8 +28,8 @@ public sealed class Product
         _quantity = quantity;
     }
 
-    // Єдиний спосіб створити товар:
-    // усі перевірки виконуються до створення об'єкта.
+    // Р вЂћР Т‘Р С‘Р Р…Р С‘Р в„– РЎРѓР С—Р С•РЎРѓРЎвЂ“Р В± РЎРѓРЎвЂљР Р†Р С•РЎР‚Р С‘РЎвЂљР С‘ РЎвЂљР С•Р Р†Р В°РЎР‚:
+    // РЎС“РЎРѓРЎвЂ“ Р С—Р ВµРЎР‚Р ВµР Р†РЎвЂ“РЎР‚Р С”Р С‘ Р Р†Р С‘Р С”Р С•Р Р…РЎС“РЎР‹РЎвЂљРЎРЉРЎРѓРЎРЏ Р Т‘Р С• РЎРѓРЎвЂљР Р†Р С•РЎР‚Р ВµР Р…Р Р…РЎРЏ Р С•Р В±'РЎвЂќР С”РЎвЂљР В°.
     public static Product Create(
         string id,
         string sku,
@@ -38,24 +39,24 @@ public sealed class Product
     {
         if (string.IsNullOrWhiteSpace(id))
             throw new ArgumentException(
-                "Ідентифікатор обов'язковий",
+                "Р вЂ Р Т‘Р ВµР Р…РЎвЂљР С‘РЎвЂћРЎвЂ“Р С”Р В°РЎвЂљР С•РЎР‚ Р С•Р В±Р С•Р Р†'РЎРЏР В·Р С”Р С•Р Р†Р С‘Р в„–",
                 nameof(id));
 
         if (string.IsNullOrWhiteSpace(sku))
             throw new ArgumentException(
-                "SKU не може бути порожнім",
+                "SKU Р Р…Р Вµ Р СР С•Р В¶Р Вµ Р В±РЎС“РЎвЂљР С‘ Р С—Р С•РЎР‚Р С•Р В¶Р Р…РЎвЂ“Р С",
                 nameof(sku));
 
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentException(
-                "Назва не може бути порожньою",
+                "Р СњР В°Р В·Р Р†Р В° Р Р…Р Вµ Р СР С•Р В¶Р Вµ Р В±РЎС“РЎвЂљР С‘ Р С—Р С•РЎР‚Р С•Р В¶Р Р…РЎРЉР С•РЎР‹",
                 nameof(name));
 
         if (quantity < 0)
             throw new ArgumentOutOfRangeException(
                 nameof(quantity),
                 quantity,
-                "Початковий залишок не може бути від'ємним");
+                "Р СџР С•РЎвЂЎР В°РЎвЂљР С”Р С•Р Р†Р С‘Р в„– Р В·Р В°Р В»Р С‘РЎв‚¬Р С•Р С” Р Р…Р Вµ Р СР С•Р В¶Р Вµ Р В±РЎС“РЎвЂљР С‘ Р Р†РЎвЂ“Р Т‘'РЎвЂќР СР Р…Р С‘Р С");
 
         return new Product(
             id.Trim(),
@@ -71,7 +72,7 @@ public sealed class Product
             throw new ArgumentOutOfRangeException(
                 nameof(amount),
                 amount,
-                "Кількість приходу має бути більшою за нуль");
+                "Р С™РЎвЂ“Р В»РЎРЉР С”РЎвЂ“РЎРѓРЎвЂљРЎРЉ Р С—РЎР‚Р С‘РЎвЂ¦Р С•Р Т‘РЎС“ Р СР В°РЎвЂќ Р В±РЎС“РЎвЂљР С‘ Р В±РЎвЂ“Р В»РЎРЉРЎв‚¬Р С•РЎР‹ Р В·Р В° Р Р…РЎС“Р В»РЎРЉ");
 
         _quantity += amount;
     }
@@ -82,30 +83,18 @@ public sealed class Product
             throw new ArgumentOutOfRangeException(
                 nameof(amount),
                 amount,
-                "Кількість видачі має бути більшою за нуль");
+                "Р С™РЎвЂ“Р В»РЎРЉР С”РЎвЂ“РЎРѓРЎвЂљРЎРЉ Р Р†Р С‘Р Т‘Р В°РЎвЂЎРЎвЂ“ Р СР В°РЎвЂќ Р В±РЎС“РЎвЂљР С‘ Р В±РЎвЂ“Р В»РЎРЉРЎв‚¬Р С•РЎР‹ Р В·Р В° Р Р…РЎС“Р В»РЎРЉ");
 
         if (amount > _quantity)
             throw new InvalidOperationException(
-                $"Не можна видати {amount}: " +
-                $"залишок {Sku} = {_quantity}");
+                $"Р СњР Вµ Р СР С•Р В¶Р Р…Р В° Р Р†Р С‘Р Т‘Р В°РЎвЂљР С‘ {amount}: " +
+                $"Р В·Р В°Р В»Р С‘РЎв‚¬Р С•Р С” {Sku} = {_quantity}");
 
         _quantity -= amount;
     }
 
-    // Перетворення доменної сутності у DTO.
-    public ProductDto ToDto() =>
-        new(Id, Sku, Name, Unit, Quantity);
-
-    // Відновлення сутності через фабрику,
-    // тому всі інваріанти знову перевіряються.
-    public static Product FromDto(ProductDto dto) =>
-        Create(
-            dto.Id,
-            dto.Sku,
-            dto.Name,
-            dto.Unit,
-            dto.Quantity);
-
-    public override string ToString() =>
-        $"{Id} [{Sku}] {Name} — {Quantity} {Unit}";
+    public override string ToString()
+    {
+        return $"{Id} [{Sku}] {Name} РІР‚вЂќ {Quantity} {Unit}";
+    }
 }

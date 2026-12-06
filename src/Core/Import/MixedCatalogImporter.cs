@@ -1,7 +1,9 @@
-using Contracts;
-using Core.Dto;
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+
+using Core.Dto;
 
 namespace Core.Import;
 
@@ -14,33 +16,30 @@ public static class MixedCatalogImporter
         var items = new List<object>();
         var errors = new List<string>();
 
-        string[] lines = File.ReadAllLines(
-            path,
-            System.Text.Encoding.UTF8);
+        string[] lines = File.ReadAllLines(path, Encoding.UTF8);
 
         for (int i = 0; i < lines.Length; i++)
         {
             int number = i + 1;
             string line = lines[i];
 
-            if (string.IsNullOrWhiteSpace(line) ||
-                line.StartsWith('#'))
+            if (string.IsNullOrWhiteSpace(line) || line.StartsWith('#'))
             {
                 continue;
             }
 
             switch (ParseLine(line))
             {
-                case ProductDto product:
+                case CatalogProductData product:
                     items.Add(product);
                     break;
 
-                case WarehouseDto warehouse:
+                case CatalogWarehouseData warehouse:
                     items.Add(warehouse);
                     break;
 
                 case string error:
-                    errors.Add($"ˇ‰ÓÍ {number}: {error}");
+                    errors.Add($"–†—è–¥–æ–∫ {number}: {error}");
                     break;
             }
         }
@@ -63,21 +62,13 @@ public static class MixedCatalogImporter
                  && !string.IsNullOrWhiteSpace(sku)
                  && !string.IsNullOrWhiteSpace(name)
                  && !string.IsNullOrWhiteSpace(unit)
-            =>
-            new ProductDto(
-                id,
-                sku,
-                name,
-                unit,
-                quantity),
+            => new CatalogProductData(id, sku, name, unit, quantity),
 
-                ["P", _, _, _, _, var invalidQty]
-                        =>
-                        $"ÚÓ‚‡: Í≥Î¸Í≥ÒÚ¸ '{invalidQty}' ÌÂ ∫ ÌÂ‚≥‰'∫ÏÌËÏ ˜ËÒÎÓÏ",
+            ["P", _, _, _, _, var invalidQty]
+                    => $"–¢–æ–≤–∞—Ä: –∫—ñ–ª—å–∫—ñ—Å—Ç—å '{invalidQty}' –Ω–µ —î –Ω–µ–≤—ñ–¥'—î–º–Ω–∏–º —á–∏—Å–ª–æ–º",
 
-                        ["P", ..]
-                    =>
-                    "ÚÓ‚‡: Ó˜≥ÍÛ∫Ú¸Òˇ 6 ÍÓÎÓÌÓÍ Û ÙÓÏ‡Ú≥ P;id;sku;name;unit;quantity",
+                    ["P", ..]
+                    => "–¢–æ–≤–∞—Ä: –æ—á—ñ–∫—É—î—Ç—å—Å—è 6 –∫–æ–ª–æ–Ω–æ–∫ —É —Ñ–æ—Ä–º–∞—Ç—ñ P;id;sku;name;unit;quantity",
 
                     ["W", var id, var name, var address, var capacity]
                     when int.TryParse(capacity, out int warehouseCapacity)
@@ -85,28 +76,19 @@ public static class MixedCatalogImporter
                          && !string.IsNullOrWhiteSpace(id)
                          && !string.IsNullOrWhiteSpace(name)
                          && !string.IsNullOrWhiteSpace(address)
-                    =>
-                    new WarehouseDto(
-                        id,
-                        name,
-                        address,
-                        warehouseCapacity),
+                    => new CatalogWarehouseData(id, name, address, warehouseCapacity),
 
-                        ["W", _, _, _, var invalidCapacity]
-                        =>
-                        $"ÒÍÎ‡‰: Ï≥ÒÚÍ≥ÒÚ¸ '{invalidCapacity}' ÌÂ ∫ ÌÂ‚≥‰'∫ÏÌËÏ ˜ËÒÎÓÏ",
+                    ["W", _, _, _, var invalidCapacity]
+                    => $"–°–∫–ª–∞–¥: –º—ñ—Å—Ç–∫—ñ—Å—Ç—å '{invalidCapacity}' –Ω–µ —î –Ω–µ–≤—ñ–¥'—î–º–Ω–∏–º —á–∏—Å–ª–æ–º",
 
-                        ["W", ..]
-                    =>
-                    "ÒÍÎ‡‰: Ó˜≥ÍÛ∫Ú¸Òˇ 5 ÍÓÎÓÌÓÍ Û ÙÓÏ‡Ú≥ W;id;name;address;capacity",
+                    ["W", ..]
+                    => "–°–∫–ª–∞–¥: –æ—á—ñ–∫—É—î—Ç—å—Å—è 5 –∫–æ–ª–æ–Ω–æ–∫ —É —Ñ–æ—Ä–º–∞—Ç—ñ W;id;name;address;capacity",
 
                     [var type, ..]
-                    =>
-                    $"ÌÂ‚≥‰ÓÏËÈ ÚËÔ Á‡ÔËÒÛ '{type}'",
+                    => $"–ù–µ–≤—ñ–¥–æ–º–∏–π —Ç–∏–ø –∑–∞–ø–∏—Å—É '{type}'",
 
             _
-                =>
-                "ÔÓÓÊÌ≥È ‡·Ó ÌÂÍÓÂÍÚÌËÈ Á‡ÔËÒ"
+                => "–ü–æ—Ä–æ–∂–Ω—ñ–π –∞–±–æ –Ω–µ–∫–æ—Ä–µ–∫—Ç–Ω–∏–π –∑–∞–ø–∏—Å"
         };
     }
 }

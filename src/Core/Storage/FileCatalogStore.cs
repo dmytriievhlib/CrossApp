@@ -1,13 +1,13 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
-using System;
 using System.Linq;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using Core.Mapping;
 using Core.Abstractions;
 using Core.Domain;
 using Core.Dto;
-using Contracts;
 namespace Core.Storage;
 
 public sealed class FileCatalogStore : ICatalogStore
@@ -30,7 +30,7 @@ public sealed class FileCatalogStore : ICatalogStore
     {
         if (string.IsNullOrWhiteSpace(path))
             throw new ArgumentException(
-                "Шлях до файлу не може бути порожнім.",
+                "РЁР»СЏС… РґРѕ С„Р°Р№Р»Сѓ РЅРµ РјРѕР¶Рµ Р±СѓС‚Рё РїРѕСЂРѕР¶РЅС–Рј.",
                 nameof(path));
 
         _path = Path.GetFullPath(path);
@@ -45,14 +45,14 @@ public sealed class FileCatalogStore : ICatalogStore
         {
             string json = File.ReadAllText(_path);
 
-            var dtos =
-                JsonSerializer.Deserialize<List<ProductDto>>(
+            List<CatalogProductData> items =
+                JsonSerializer.Deserialize<List<CatalogProductData>>(
                     json,
                     Options) ?? [];
 
-            foreach (ProductDto dto in dtos)
+            foreach (CatalogProductData item in items)
             {
-                Product product = Product.FromDto(dto);
+                Product product = ProductMapper.ToProduct(item);
                 _cache[product.Id] = product;
             }
         }
@@ -67,12 +67,12 @@ public sealed class FileCatalogStore : ICatalogStore
         if (!string.IsNullOrEmpty(directory))
             Directory.CreateDirectory(directory);
 
-        var dtos = _cache.Values
-            .Select(product => product.ToDto())
+        var items = _cache.Values
+            .Select(ProductMapper.ToData)
             .ToList();
 
         string json =
-            JsonSerializer.Serialize(dtos, Options);
+            JsonSerializer.Serialize(items, Options);
 
         string tempPath = _path + ".tmp";
 
@@ -104,7 +104,7 @@ public sealed class FileCatalogStore : ICatalogStore
         if (_cache.ContainsKey(item.Id))
         {
             throw new InvalidOperationException(
-                $"Запис з id={item.Id} уже існує.");
+                $"Р—Р°РїРёСЃ Р· id={item.Id} СѓР¶Рµ С–СЃРЅСѓС”.");
         }
 
         _cache.Add(item.Id, item);
